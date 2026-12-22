@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Selamat Ulang Tahun, Beni ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100svh;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #232946 0%, #121629 65%, #0b0d17 100%);
+      color: #fffffe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+      text-align: center;
+    }
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      width: 100%;
+      max-width: 420px;
+      z-index: 2;
+      animation: fadeIn 0.6s ease;
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hand {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      line-height: 1.15;
+      color: #ffd8be;
+    }
+    p.sub {
+      font-size: 0.95rem;
+      color: #b8c1ec;
+      line-height: 1.5;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #121629;
+      background: linear-gradient(135deg, #ffd8be 0%, #f3a6b8 100%);
+      box-shadow: 0 10px 25px rgba(243, 166, 184, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.95); }
+
+    /* Kue & Lilin */
+    .cake-wrap {
+      position: relative;
+      width: 240px;
+      height: 190px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .candles {
+      display: flex;
+      gap: 18px;
+      margin-bottom: -4px;
+      z-index: 3;
+    }
+    .candle {
+      position: relative;
+      width: 12px;
+      height: 46px;
+      border-radius: 6px 6px 2px 2px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 5px, #f3a6b8 5px, #f3a6b8 10px);
+      cursor: pointer;
+    }
+    .flame {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 22px;
+      background: radial-gradient(circle at 50% 70%, #fff7b2 10%, #ffb703 55%, #fb5607 100%);
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      box-shadow: 0 0 14px #ffb703, 0 0 28px rgba(255, 183, 3, 0.6);
+      animation: flicker 0.25s infinite alternate;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .candle.off .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      animation: none;
+    }
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      to { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+    }
+    .cake-top {
+      width: 190px;
+      height: 42px;
+      background: #f3a6b8;
+      border-radius: 14px 14px 6px 6px;
+      position: relative;
+      z-index: 2;
+      box-shadow: inset 0 -6px 0 #e0829d;
+    }
+    .cake-body {
+      width: 220px;
+      height: 76px;
+      background: #ffd8be;
+      border-radius: 10px 10px 14px 14px;
+      position: relative;
+      box-shadow: inset 0 -10px 0 #f2be9f;
+    }
+    .plate {
+      width: 250px;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: -2px;
+    }
+
+    /* Card Umum */
+    .card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    input.pass-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: rgba(11, 13, 23, 0.65);
+      color: #fff;
+      font-size: 1.15rem;
+      letter-spacing: 3px;
+      text-align: center;
+      font-family: inherit;
+      outline: none;
+    }
+    input.pass-input:focus { border-color: #ffd8be; }
+    .hint {
+      font-size: 0.85rem;
+      color: #ffd8be;
+    }
+    .err {
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: #ff8fa3;
+    }
+
+    /* Kuis */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .opt-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fffffe;
+      font-family: inherit;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .opt-btn.correct {
+      background: rgba(74, 222, 128, 0.25);
+      border-color: #4ade80;
+    }
+    .opt-btn.wrong {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: #f87171;
+    }
+
+    /* Surat */
+    .letter-box {
+      width: 100%;
+      min-height: 150px;
+      background: #fff9f2;
+      color: #232946;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: left;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+    .letter-text {
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      min-height: 80px;
+    }
+    .sender {
+      margin-top: 16px;
+      text-align: right;
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      color: #d16b86;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .sender.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <!-- 1. Layar Pembuka -->
+  <section id="s-intro" class="screen active">
+    <div class="hand">Ada sedikit kejutan kecil buat Beni hari ini...</div>
+    <p class="sub">Siap-siap ya, jangan senyum-senyum sendiri dulu ✨</p>
+    <button class="btn" onclick="goTo('s-cake')">Mulai</button>
+  </section>
+
+  <!-- 2. Layar Kue & 5 Lilin -->
+  <section id="s-cake" class="screen">
+    <div class="hand">Tiup lilinnya dulu, Beni!</div>
+    <p class="sub">Ketuk satu per satu apinya sampai semuanya padam 🎂</p>
+    <div class="cake-wrap">
+      <div class="candles" id="candles">
+        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+      </div>
+      <div class="cake-top"></div>
+      <div class="cake-body"></div>
+      <div class="plate"></div>
+    </div>
+    <p class="sub" id="candle-status">Tersisa 5 lilin menyala</p>
+  </section>
+
+  <!-- 3. Layar Password -->
+  <section id="s-pass" class="screen">
+    <div class="card">
+      <div class="hand">Masukkan Kode Ultah</div>
+      <p class="hint">kode ultah (8 angka, format DDMMYYYY)</p>
+      <input type="text" id="pass-input" class="pass-input" maxlength="8" inputmode="numeric" placeholder="••••••••" />
+      <div class="err" id="pass-err"></div>
+      <button class="btn" onclick="checkPass()">Buka</button>
+    </div>
+  </section>
+
+  <!-- 4. Layar Kuis -->
+  <section id="s-quiz" class="screen">
+    <div class="card">
+      <div class="hand" style="font-size: 2rem;">Kuis Tentang Alya</div>
+      <p class="sub" id="q-progress">Pertanyaan 1 dari 3</p>
+      <div id="q-text" style="font-weight: 600; font-size: 1.05rem;"></div>
+      <div class="options" id="q-opts"></div>
+      <div class="err" id="q-err"></div>
+    </div>
+  </section>
+
+  <!-- 5. Layar Surat -->
+  <section id="s-letter" class="screen">
+    <div class="hand">Happy Birthday, Beni! 🎉</div>
+    <div class="letter-box">
+      <div class="letter-text" id="letter-text"></div>
+      <div class="sender" id="sender">— Dari Alya</div>
+    </div>
+    <button class="btn" onclick="burstHearts()">Kasih Hati 💖</button>
+  </section>
+
+  <script>
+    const PASSWORD_BENAR = "332026";
+    const ISI_SURAT = "hbd beni";
+
+    const quizData = [
+      {
+        q: "1. Apa yang Alya tidak suka?",
+        opts: ["A. Ayam", "B. Bebek", "C. Kucing", "D. Ular"],
+        ans: 3
+      },
+      {
+        q: "2. Makanan Favorit Alya",
+        opts: ["A. Nasi", "B. Tahu", "C. Ayam geprek", "D. Sambal"],
+        ans: 2
+      },
+      {
+        q: "3. Dimana rumah Alya?",
+        opts: ["A. Indonesia", "B. Jepang", "C. Korea", "D. Arab"],
+        ans: 0
+      }
+    ];
+
+    let qIdx = 0;
+    let blownCount = 0;
+
+    function goTo(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 's-quiz') renderQuiz();
+      if (id === 's-letter') startLetter();
+    }
+
+    function blowCandle(el) {
+      if (el.classList.contains('off')) return;
+      el.classList.add('off');
+      blownCount++;
+      const left = 5 - blownCount;
+      document.getElementById('candle-status').textContent =
+        left > 0 ? `Tersisa ${left} lilin menyala` : "Yeay! Semua lilin sudah padam ✨";
+      if (left === 0) {
+        burstHearts();
+        setTimeout(() => goTo('s-pass'), 900);
+      }
+    }
+
+    function checkPass() {
+      const val = document.getElementById('pass-input').value.trim();
+      const err = document.getElementById('pass-err');
+      if (val === PASSWORD_BENAR) {
+        err.textContent = "";
+        burstHearts();
+        goTo('s-quiz');
+      } else {
+        err.textContent = "Kodenya belum pas nih, coba lagi ya.";
+      }
+    }
+
+    function renderQuiz() {
+      const item = quizData[qIdx];
+      document.getElementById('q-progress').textContent = `Pertanyaan ${qIdx + 1} dari ${quizData.length}`;
+      document.getElementById('q-text').textContent = item.q;
+      document.getElementById('q-err').textContent = "";
+      const wrap = document.getElementById('q-opts');
+      wrap.innerHTML = "";
+      item.opts.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = txt;
+        b.onclick = () => {
+          if (i === item.ans) {
+            b.classList.add('correct');
+            burstHearts();
+            setTimeout(() => {
+              qIdx++;
+              if (qIdx < quizData.length) renderQuiz();
+              else goTo('s-letter');
+            }, 650);
+          } else {
+            b.classList.add('wrong');
+            document.getElementById('q-err').textContent = "Ups, kurang tepat! Coba pilih yang lain.";
+          }
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function startLetter() {
+      const target = document.getElementById('letter-text');
+      const sender = document.getElementById('sender');
+      target.textContent = "";
+      sender.classList.remove('show');
+      let i = 0;
+      const timer = setInterval(() => {
+        target.textContent += ISI_SURAT.charAt(i);
+        i++;
+        if (i >= ISI_SURAT.length) {
+          clearInterval(timer);
+          sender.classList.add('show');
+          burstHearts();
+        }
+      }, 110);
+    }
+
+    // Efek Hati
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let parts = [];
+    let raf = null;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function burstHearts() {
+      for (let i = 0; i < 24; i++) {
+        parts.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 120,
+          y: window.innerHeight / 2 + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -Math.random() * 7 - 2,
+          size: Math.random() * 14 + 14,
+          life: 1,
+          char: ["💖", "✨", "🎉", "🎂"][Math.floor(Math.random() * 4)]
+        });
+      }
+      if (!raf) loop();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts = parts.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= 0.015;
+        if (p.life <= 0) return false;
+        ctx.globalAlpha = p.life;
+        ctx.font = `${p.size}px sans-serif`;
+        ctx.fillText(p.char, p.x, p.y);
+        return true;
+      });
+      raf = parts.length ? requestAnimationFrame(loop) : null;
+    }
+  </script>
+</body>
+</html>
